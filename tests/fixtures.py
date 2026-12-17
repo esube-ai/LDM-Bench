@@ -31,7 +31,7 @@ MODELS = {"models": [
     {"id": "fake-laya", "label": "Fake Laya", "vendor": "Test", "provider": "laya", "model": "convaiinnovations/laya"},
     {"id": "fake-claude", "label": "Fake Claude", "vendor": "Test", "provider": "claude-cli", "model": "claude-test",
      "request": {"reasoning_effort": "low"}},
-]}
+], "logos": {"Test": "example.com"}}
 
 
 def build(root, rows=ROWS):
@@ -59,7 +59,9 @@ def repo(env=None, rows=ROWS):
     with tempfile.TemporaryDirectory() as tmp:
         build(tmp, rows)
         clean = {k: v for k, v in os.environ.items()
-                 if not k.startswith(("DECISION_BENCH_", "TYPESAFE_", "LAYA_", "LITELLM_"))}
+                 if not k.startswith(("DECISION_BENCH_", "TYPESAFE_", "LAYA_", "LITELLM_", "BIELIK_ONE_"))}
         clean.update(env or {})
-        with patch.object(corpus, "ROOT", Path(tmp)), patch.dict(os.environ, clean, clear=True):
+        # The mini tree has a v4 corpus pointer, so it is the default corpus even where the real repository has none.
+        with patch.object(corpus, "ROOT", Path(tmp)), patch.dict(os.environ, clean, clear=True), \
+                patch.object(corpus, "_DEFAULT", None), patch.dict(corpus._SELECTED, {"name": None, "split": "public"}):
             yield Path(tmp)

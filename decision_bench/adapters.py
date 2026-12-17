@@ -1,8 +1,10 @@
 """Provider adapters. Each returns the same result shape; see `call`."""
 from __future__ import annotations
 
+import base64
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,14 +16,17 @@ from pathlib import Path
 
 from . import openai_compat
 from .config import env_value
-from .corpus import JUDGMENT_POLICY, SYSTEM, prompt, public_input, response_schema
+from .corpus import JUDGMENT_POLICY, SYSTEM, image_assets, prompt, public_input, response_schema
 from .errors import CallError
 
 TYPESAFE_URL = "https://api.typesafe.ai/v1/systemone"
 DJEV_URL = "https://api.djev.dev/v1/request"
+SARVAM_URL = "https://api.sarvam.ai/v2/systemone"
+WORKERS_AI_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/"
 # Credentials the harness itself uses are never passed to a CLI child process.
-HARNESS_SECRETS = ["DECISION_BENCH_API_KEY", "DECISION_BENCH_BASE_URL", "OPENROUTER_API_KEY", "TYPESAFE_API_KEY", "DJEV_API_KEY", "SAGE_API_KEY", "TOGETHER_API_KEY",
-                   "LAYA_API_KEY", "LAYA_BASE_URL",
+HARNESS_SECRETS = ["BIELIK_ONE_API_KEY", "BIELIK_ONE_BASE_URL", "DECISION_BENCH_API_KEY", "DECISION_BENCH_BASE_URL", "OPENROUTER_API_KEY", "TYPESAFE_API_KEY", "DJEV_API_KEY", "SAGE_API_KEY", "TOGETHER_API_KEY",
+                   "LAYA_API_KEY", "LAYA_BASE_URL", "KEV_API_KEY", "KEV_BASE_URL", "SIEVE_API_KEY", "SIEVE_BASE_URL", "PRISM_API_KEY", "PRISM_BASE_URL", "QUYET_API_KEY", "QUYET_BASE_URL", "SARVAM_API_KEY", "NACE_API_KEY", "DREX_BASE_URL",
+                   "CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID",
                    "ANTHROPIC_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL", "CLAUDECODE"]
 
 
@@ -29,15 +34,35 @@ def call(model, case, timeout, api_model=None):
     """Run one row. Returns a dict with: response (parsed JSON), source, output_text, usage, cost_usd,
     cost_basis, resolved_model, provider_duration_ms, adapter_duration_ms, payload (what was sent), raw."""
     provider = model["provider"]
+    if provider == "bielik-one":
+        from .bielik_one import call as bielik_call
+        return bielik_call(model, case, timeout, api_model)
     if provider == "openai-compatible":
         return openai_compat.completion(model, case, timeout, api_model)
     if provider == "openrouter-decisions":
         from .openrouter_decisions import completion
         return completion(model, case, timeout, api_model)
+    if provider == "kev":
+        from .kev import completion
+        return completion(model, case, timeout, api_model)
+    if provider == "sieve":
+        from .sieve import completion
+        return completion(model, case, timeout, api_model)
+    if provider == "prism":
+        from .prism import completion
+        return completion(model, case, timeout, api_model)
+    if provider == "quyet":
+        from .quyet import completion
+        return completion(model, case, timeout, api_model)
+    if provider == "drex":
+        from .drex import completion
+        return completion(model, case, timeout, api_model)
     if provider == "typesafe":
         return typesafe(model, case, timeout, api_model)
     if provider == "djev":
         return djev(model, case, timeout, api_model)
+    if provider == "sarvam":
+        return sarvam(model, case, timeout, api_model)
     if provider == "tev1":
         from .tev1 import completion
         return completion(model, case, timeout, api_model)
@@ -46,6 +71,8 @@ def call(model, case, timeout, api_model=None):
         return completion(model, case, timeout, api_model)
     if provider == "laya":
         return laya(model, case, timeout, api_model)
+    if provider == "workers-ai":
+        return workers_ai(model, case, timeout, api_model)
     if provider in ("claude-cli", "codex-cli"):
         return cli(model, case, timeout, api_model)
     raise ValueError(f"Unknown provider {provider}")
@@ -86,12 +113,45 @@ def djev(model, case, timeout, api_model=None):
     return systemone(model, case, timeout, api_model, DJEV_URL, key, "Djev")
 
 
+def sarvam(model, case, timeout, api_model=None):
+    key = env_value("SARVAM_API_KEY")
+    if not key:
+        raise CallError("SARVAM_API_KEY is not set; see .env.example", status="auth_missing")
+    return systemone(model, case, timeout, api_model, SARVAM_URL, key, "Sarvam")
+
+
 def laya(model, case, timeout, api_model=None):
     url = laya_endpoint()
     return systemone(model, case, timeout, api_model, url, laya_key(url), "Laya")
 
 
-def systemone(model, case, timeout, api_model, url, key, provider_name, *, payload=None):
+def workers_ai_endpoint():
+    """The account's Workers AI run URL; the model path is appended per call."""
+    account = (env_value("CLOUDFLARE_ACCOUNT_ID") or "").strip()
+    if not account:
+        raise CallError("CLOUDFLARE_ACCOUNT_ID is not set; see .env.example", status="config_missing")
+    if not re.fullmatch(r"[A-Za-z0-9]+", account):
+        raise CallError("CLOUDFLARE_ACCOUNT_ID must be letters and digits only", status="config_invalid")
+    return WORKERS_AI_URL.format(account=account)
+
+
+def workers_ai_key():
+    key = env_value("CLOUDFLARE_API_TOKEN")
+    if not key:
+        raise CallError("CLOUDFLARE_API_TOKEN is not set; see .env.example", status="auth_missing")
+    return key
+
+
+def workers_ai(model, case, timeout, api_model=None):
+    """A System One model on Workers AI: `model` is the catalog path (`@cf/<vendor>/<name>`), the body names `<name>`."""
+    path = api_model or model["model"]
+    if not re.fullmatch(r"@cf/[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*", path):
+        raise CallError("A Workers AI model must be a catalog path like @cf/<vendor>/<name>", status="config_invalid")
+    return systemone(model, case, timeout, path.rsplit("/", 1)[-1], workers_ai_endpoint() + path, workers_ai_key(),
+                     "Workers AI", envelope="result")
+
+
+def systemone(model, case, timeout, api_model, url, key, provider_name, *, payload=None, extra=None, envelope=None):
     def redact(value):
         return openai_compat.redact(value, extra_secrets=(key,), extra_endpoints=(url,))
 
@@ -100,6 +160,15 @@ def systemone(model, case, timeout, api_model, url, key, provider_name, *, paylo
                            "criteria": q["options"]} for q in data["questions"]}
     if payload is None:
         payload = {"model": api_model or model["model"], "state": data["state"], "questions": questions}
+        # A vision System One model gets the row's images as data URIs in the request's `images` list, the
+        # protocol's image field; text-only models keep the text rendering every image row carries in its state.
+        images = image_assets(case) if model.get("vision") else []
+        if images:
+            payload["images"] = [f"data:{mime};base64,{base64.b64encode(blob).decode()}" for mime, blob in images]
+    if extra:
+        if set(extra) & {"model", "state", "questions", "images"}:
+            raise CallError("Extra System One settings cannot replace input fields", status="config_invalid")
+        payload = {**payload, **extra}
     headers = {"Content-Type": "application/json", "User-Agent": "DecisionBench (classification evaluation)"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
@@ -125,13 +194,27 @@ def systemone(model, case, timeout, api_model, url, key, provider_name, *, paylo
         text = json.dumps(raw, ensure_ascii=False) if raw != original else redact(text)
     except ValueError:
         raise CallError(f"{provider_name} returned non-JSON content", status="invalid_transport_output")
-    usage = raw.get("usage", {})
-    return {"raw": raw, "response": raw, "source": "native", "output_text": text,
-            "resolved_model": raw.get("model"), "http_status": status, "provider_duration_ms": None,
+    if not isinstance(raw, dict):
+        raise CallError(f"{provider_name} returned JSON that is not an object", raw=raw, status="invalid_transport_output")
+    response = raw.get(envelope) if envelope else raw
+    if not isinstance(response, dict):
+        raise CallError(f"{provider_name} returned no {envelope}", raw=raw, status="invalid_transport_output")
+    usage = response.get("usage", {})
+    return {"raw": raw, "response": response, "source": "native", "output_text": text,
+            "resolved_model": response.get("model"), "http_status": status, "provider_duration_ms": None,
             "adapter_duration_ms": (time.perf_counter() - started) * 1000,
             "usage": {"input_tokens": usage.get("input_tokens"), "output_tokens": usage.get("output_tokens"),
                       "cached_input_tokens": usage.get("cached_input_tokens"), "reasoning_output_tokens": None},
-            "cost_usd": None, "cost_basis": "unavailable", "payload": payload}
+            "cost_usd": None, "cost_basis": "unavailable", "payload": stored_systemone_payload(payload),
+            "images_sent": len(payload.get("images") or [])}
+
+
+def stored_systemone_payload(payload):
+    """The payload as kept in run records: image bytes are replaced by their size, so records stay small."""
+    if not payload.get("images"):
+        return payload
+    return {**payload, "images": [f"[{url.split(';', 1)[0].removeprefix('data:')} image, {len(url)} characters of "
+                                  "base64 omitted]" for url in payload["images"]]}
 
 
 def claude_usage(event):
@@ -169,7 +252,7 @@ def cli(model, case, timeout, api_model=None):
         work = Path(tmp)
         schema = response_schema(case)
         schema_path = work / "response.schema.json"
-        schema_path.write_text(json.dumps(schema))
+        schema_path.write_text(json.dumps(schema), encoding="utf-8", newline="\n")
         env = {k: v for k, v in os.environ.items() if k not in HARNESS_SECRETS}
         if provider == "codex-cli":
             cmd = [executable("codex"), "exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check",
@@ -190,7 +273,7 @@ def cli(model, case, timeout, api_model=None):
             stdin = json.dumps(public_input(case), ensure_ascii=False)
         started = time.perf_counter()
         try:
-            proc = subprocess.run(cmd, input=stdin, text=True, capture_output=True, cwd=work, env=env, timeout=timeout)
+            proc = subprocess.run(cmd, input=stdin, text=True, encoding="utf-8", capture_output=True, cwd=work, env=env, timeout=timeout)
         except subprocess.TimeoutExpired as e:
             raise CallError(f"CLI timed out after {timeout}s", raw={"stdout": str(e.stdout or ""),
                             "stderr": str(e.stderr or "")}, status="timeout") from e

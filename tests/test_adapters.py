@@ -1,4 +1,5 @@
 """CLI and TypeSafe adapters, with subprocess and HTTP mocked. No model is called."""
+import argparse
 import io
 import json
 import os
@@ -7,8 +8,19 @@ import urllib.error
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from decision_bench import adapters
+from decision_bench import adapters, openai_compat, runner
 from decision_bench.errors import CallError
+
+import fixtures
+
+
+def args(model="fake-typesafe", **kw):
+    """Run arguments, as in test_runner (kept here so this file runs without the bench-v4 corpus tests)."""
+    base = dict(model=model, run_id="test-run", api_model=None, jobs=1, timeout=5, max_attempts=2, limit=None,
+                ids=None, retry_errors=False)
+    base.update(kw)
+    return argparse.Namespace(**base)
+
 
 CASE = {"id": "row-1", "state": {"message": "Please help with billing."},
         "questions": [{"id": "q", "type": "choice", "instructions": "Choose a team.",
@@ -52,7 +64,10 @@ class ClaudeAndCodex(unittest.TestCase):
 
     def test_cli_runs_in_an_empty_directory_without_harness_secrets(self):
         env = {"DECISION_BENCH_API_KEY": "harness-key", "TYPESAFE_API_KEY": "ts-key", "DJEV_API_KEY": "djev-key", "SAGE_API_KEY": "sage-key", "TOGETHER_API_KEY": "together-key",
-               "LAYA_API_KEY": "laya-key", "LAYA_BASE_URL": "http://localhost:8000/v1"}
+               "LAYA_API_KEY": "laya-key", "LAYA_BASE_URL": "http://localhost:8000/v1",
+               "PRISM_API_KEY": "prism-key", "PRISM_BASE_URL": "https://prism.example", "SARVAM_API_KEY": "sarvam-key",
+               "QUYET_API_KEY": "quyet-key", "QUYET_BASE_URL": "https://quyet.example",
+               "BIELIK_ONE_API_KEY": "bielik-fixture-key", "BIELIK_ONE_BASE_URL": "https://bielik.example.com/v1"}
         response = {"structured_output": ANSWER, "is_error": False, "usage": {}}
         _, call = self.run_cli(SONNET, json.dumps(response), env=env)
         child = call.call_args.kwargs["env"]
@@ -63,6 +78,13 @@ class ClaudeAndCodex(unittest.TestCase):
         self.assertNotIn("TOGETHER_API_KEY", child)
         self.assertNotIn("LAYA_API_KEY", child)
         self.assertNotIn("LAYA_BASE_URL", child)
+        self.assertNotIn("PRISM_API_KEY", child)
+        self.assertNotIn("PRISM_BASE_URL", child)
+        self.assertNotIn("SARVAM_API_KEY", child)
+        self.assertNotIn("QUYET_API_KEY", child)
+        self.assertNotIn("QUYET_BASE_URL", child)
+        self.assertNotIn("BIELIK_ONE_API_KEY", child)
+        self.assertNotIn("BIELIK_ONE_BASE_URL", child)
         self.assertIn("decision-bench-", str(call.call_args.kwargs["cwd"]))
 
     def test_effort_comes_from_config(self):
@@ -154,6 +176,42 @@ class TypeSafe(unittest.TestCase):
         self.assertFalse(cm.exception.retryable)
 
 
+
+class Sarvam(unittest.TestCase):
+    MODEL = {"id": "sarvam-prism", "provider": "sarvam", "model": "sarvam-prism"}
+
+    def test_requires_key_before_a_run(self):
+        with patch.object(runner.config, "env_value", return_value=None):
+            with self.assertRaises(CallError) as cm:
+                runner.preflight(self.MODEL)
+        self.assertEqual(cm.exception.status, "auth_missing")
+
+    def test_bearer_request_to_the_hosted_endpoint(self):
+        body = json.dumps({"model": "sarvam-prism", "answers": {"q": {"type": "choice", "choice": "billing", "confidence": .9,
+                           "probabilities": {"billing": .9, "technical": .1}}}, "usage": {"input_tokens": 50, "output_tokens": 0}})
+        response = MagicMock(status=200)
+        response.read.return_value = body.encode()
+        response.__enter__.return_value = response
+        opener = MagicMock()
+        opener.open.return_value = response
+        with patch.object(adapters, "env_value", return_value="sarvam-test-key"), \
+                patch.object(adapters.urllib.request, "build_opener", return_value=opener):
+            out = adapters.call(self.MODEL, CASE, 10)
+        req = opener.open.call_args.args[0]
+        self.assertEqual(req.full_url, "https://api.sarvam.ai/v2/systemone")
+        self.assertEqual(req.get_header("Authorization"), "Bearer sarvam-test-key")
+        self.assertEqual(json.loads(req.data)["model"], "sarvam-prism")
+        self.assertEqual(out["usage"]["input_tokens"], 50)
+        self.assertNotIn("sarvam-test-key", json.dumps(out))
+
+    def test_key_is_redacted_everywhere(self):
+        with patch.object(openai_compat, "env_value", side_effect={"SARVAM_API_KEY": "sarvam-test-key"}.get):
+            self.assertNotIn("sarvam-test-key", openai_compat.redact("echo sarvam-test-key"))
+
+    def test_network_baseline_probes_the_endpoint(self):
+        self.assertEqual(runner.endpoint_url(self.MODEL), "https://api.sarvam.ai/v2/systemone")
+
+
 class Djev(unittest.TestCase):
     MODEL = {"id": "djev", "provider": "djev", "model": "djev"}
 
@@ -210,6 +268,70 @@ class Laya(unittest.TestCase):
             with self.assertRaises(CallError) as cm:
                 adapters.laya_endpoint()
         self.assertEqual(cm.exception.status, "config_invalid")
+
+
+class WorkersAI(unittest.TestCase):
+    MODEL = {"id": "cloudflare-clef-2", "provider": "workers-ai", "model": "@cf/cloudflare/clef-2", "vision": True}
+    ENV = {"CLOUDFLARE_ACCOUNT_ID": "abc123", "CLOUDFLARE_API_TOKEN": "workers-test-token"}
+    RESULT = {"model": "clef-2", "answers": {"q": {"type": "choice", "choice": "billing",
+              "probabilities": {"billing": .9, "technical": .1}}}, "usage": {"input_tokens": 141, "output_tokens": 0}}
+
+    def call(self, body, env=ENV, api_model=None):
+        """`body` is built from the request, so a test can echo the URL back as a provider error page would."""
+        def respond(req, timeout):
+            response = MagicMock(status=200)
+            response.read.return_value = json.dumps(body(req)).encode()
+            response.__enter__.return_value = response
+            return response
+        opener = MagicMock()
+        opener.open.side_effect = respond
+        with patch.object(adapters, "env_value", side_effect=env.get), \
+                patch.object(adapters.urllib.request, "build_opener", return_value=opener):
+            out = adapters.call(self.MODEL, CASE, 10, api_model)
+        return out, opener.open.call_args.args[0]
+
+    def test_posts_system_one_body_to_the_account_model_path_and_reads_the_result_envelope(self):
+        out, req = self.call(lambda req: {"result": {**self.RESULT, "echo": req.full_url}, "success": True})
+        self.assertEqual(req.full_url, "https://api.cloudflare.com/client/v4/accounts/abc123/ai/run/@cf/cloudflare/clef-2")
+        self.assertEqual(req.get_header("Authorization"), "Bearer workers-test-token")
+        self.assertEqual(json.loads(req.data)["model"], "clef-2")
+        self.assertNotIn("PRIVATE_GOLD", req.data.decode())
+        self.assertEqual(out["resolved_model"], "clef-2")
+        self.assertEqual(out["usage"]["input_tokens"], 141)
+        self.assertEqual(out["response"]["echo"], "[ENDPOINT]")
+        self.assertNotIn("abc123", json.dumps(out))
+        self.assertNotIn("workers-test-token", json.dumps(out))
+
+    def test_account_id_and_model_path_cannot_change_the_url(self):
+        for account in ("", "abc/../x", "abc?x=1", "abc\u0663"):
+            with self.subTest(account=account), self.assertRaises(CallError) as cm:
+                self.call(lambda req: {}, {**self.ENV, "CLOUDFLARE_ACCOUNT_ID": account})
+            self.assertIn(cm.exception.status, ("config_missing", "config_invalid"))
+        for path in ("@cf/../clef-2", "@cf/cloudflare/clef-2?x=1", "@cf/cloudflare/clef-2/../x", "cloudflare/clef-2"):
+            with self.subTest(path=path), self.assertRaises(CallError) as cm:
+                self.call(lambda req: {}, api_model=path)
+            self.assertEqual(cm.exception.status, "config_invalid")
+
+    def test_a_body_without_a_result_object_is_a_transport_error_not_an_empty_answer(self):
+        for body in ({"success": False, "errors": [{"code": 5006, "message": "bad input"}]}, [self.RESULT]):
+            with self.subTest(body=body), self.assertRaises(CallError) as cm:
+                self.call(lambda req: body)
+            self.assertEqual(cm.exception.status, "invalid_transport_output")
+
+    def test_token_is_redacted_everywhere(self):
+        with patch.object(openai_compat, "env_value", side_effect=self.ENV.get):
+            self.assertNotIn("workers-test-token", openai_compat.redact("echo workers-test-token"))
+
+    def test_preflight_and_endpoint_id(self):
+        with fixtures.repo(self.ENV):
+            with patch("decision_bench.config.load_models", return_value=[self.MODEL]):
+                _, _, cfg, _ = runner.prepare(args(model="cloudflare-clef-2", run_id=None))
+            self.assertEqual(cfg["provider"], "workers-ai")
+            self.assertEqual(cfg["endpoint_id"], openai_compat.endpoint_id(adapters.WORKERS_AI_URL.format(account="abc123")))
+            self.assertNotIn("abc123", json.dumps(cfg))
+        with fixtures.repo({}), self.assertRaises(CallError) as cm:
+            runner.preflight(self.MODEL)
+        self.assertEqual(cm.exception.status, "config_missing")
 
 
 if __name__ == "__main__":
