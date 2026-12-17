@@ -25,6 +25,8 @@ PROVIDER_ENV = {
     "sarvam": "`SARVAM_API_KEY`",
     "drex": "`DREX_BASE_URL`, `NACE_API_KEY`",
     "workers-ai": "`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`",
+    "fastino-glide": "`FASTINO_API_KEY` (or `FASTINO_BASE_URL` for your own GLiDE server)",
+    "fastino-decide": "`FASTINO_API_KEY`",
     "kev": "`KEV_BASE_URL`, `KEV_API_KEY`",
     "sieve": "`SIEVE_BASE_URL` (`SIEVE_API_KEY` optional)",
     "prism": "`PRISM_BASE_URL`, `PRISM_API_KEY`",

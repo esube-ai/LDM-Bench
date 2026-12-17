@@ -1282,6 +1282,95 @@
         "as_of": "2026-12-17"
       },
       "notes": "Native Choice probabilities through OpenRouter's Decisions API. Text and image evidence. Hosted weights may update; returned model identity recorded. Only a free variant is served, limited by OpenRouter to about 1,000 requests a day; use --sample and expect a multi-day run."
+    },
+    {
+      "id": "fastino-glide",
+      "label": "GLiDE",
+      "short_label": "GLiDE",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE",
+      "vision": true,
+      "color": "#ea580c",
+      "pricing": {
+        "input_per_mtok": 0.04,
+        "output_per_mtok": 0,
+        "source_url": "https://docs.fastino.ai/pricing",
+        "as_of": "2026-12-17"
+      },
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. Fastino's default hosted GLiDE. Text and image evidence (images as image_url parts in state, up to 4 per row). Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded."
+    },
+    {
+      "id": "fastino-glide-27b",
+      "label": "GLiDE 27B",
+      "short_label": "GLiDE 27B",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE-27B",
+      "vision": true,
+      "color": "#c2410c",
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. 27B multimodal checkpoint. Text and image evidence (images as image_url parts in state, up to 4 per row). Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded. Hosted access to this size is arranged with Fastino; no public per-token price, so cost is recorded as unknown."
+    },
+    {
+      "id": "fastino-glide-9b",
+      "label": "GLiDE 9B",
+      "short_label": "GLiDE 9B",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE-9B",
+      "vision": false,
+      "color": "#f97316",
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. 7.94B parameters. Text only (no vision encoder): image rows send their text rendering. Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded. Hosted access to this size is arranged with Fastino; no public per-token price, so cost is recorded as unknown."
+    },
+    {
+      "id": "fastino-glide-2b",
+      "label": "GLiDE 2B",
+      "short_label": "GLiDE 2B",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE-2B",
+      "vision": false,
+      "color": "#fb923c",
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. 1.88B parameters. Text only (no vision encoder): image rows send their text rendering. Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded. Hosted access to this size is arranged with Fastino; no public per-token price, so cost is recorded as unknown."
+    },
+    {
+      "id": "fastino-glide-0.8b",
+      "label": "GLiDE 0.8B",
+      "short_label": "GLiDE 0.8B",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE-0.8B",
+      "vision": false,
+      "color": "#fdba74",
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. 0.75B parameters. Text only (no vision encoder): image rows send their text rendering. Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded. Hosted access to this size is arranged with Fastino; no public per-token price, so cost is recorded as unknown."
+    },
+    {
+      "id": "fastino-glide-0.4b",
+      "label": "GLiDE 0.4B",
+      "short_label": "GLiDE 0.4B",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-glide",
+      "model": "fastino/GLiDE-0.4B",
+      "vision": false,
+      "color": "#fed7aa",
+      "notes": "Native System One Choice probabilities from Fastino's /v1/systemone, with store=false. 0.40B-parameter encoder. Text only (no vision encoder): image rows send their text rendering. Weights are public at huggingface.co/fastino under the Fastino community licence; FASTINO_BASE_URL points the same entry at a self-hosted glide.server. Returned model identity recorded. Hosted access to this size is arranged with Fastino; no public per-token price, so cost is recorded as unknown."
+    },
+    {
+      "id": "fastino-gliner2.5-decide",
+      "label": "GLiNER 2.5 Decide",
+      "short_label": "GLiNER Decide",
+      "vendor": "Fastino Labs",
+      "provider": "fastino-decide",
+      "model": "fastino/GLiNER-2.5-Decide",
+      "vision": false,
+      "color": "#9a3412",
+      "pricing": {
+        "input_per_mtok": 0.03,
+        "output_per_mtok": 0,
+        "source_url": "https://docs.fastino.ai/pricing",
+        "as_of": "2026-12-17"
+      },
+      "notes": "340M English classifier through Fastino's /v1/chat/completions with a classifications schema, store=false. Labels cannot carry descriptions, so each option's text is sent as its label. The choice comes from a single-label task; probabilities are the per-label scores of a multi-label task at threshold 0, renormalized (native-renormalized). Text only: image rows send their text rendering."
     }
   ],
   "logos": {
@@ -1314,6 +1403,7 @@
     "TypeSafe": "typesafe.ai",
     "Upstage": "upstage.ai",
     "Z.AI": "z.ai",
-    "NVIDIA": "nvidia.com"
+    "NVIDIA": "nvidia.com",
+    "Fastino Labs": "fastino.ai"
   }
 }

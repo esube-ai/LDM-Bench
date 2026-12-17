@@ -75,7 +75,7 @@ def write_json(path, value):
 
 # Providers whose endpoint comes from the environment, so a run records which endpoint it measured.
 ENDPOINT_PROVIDERS = ("openai-compatible", "kev", "sieve", "prism", "quyet", "drex", "laya", "workers-ai",
-                      "openrouter-decisions", "bielik-one")
+                      "openrouter-decisions", "bielik-one", "fastino-glide")
 
 
 def endpoint_url(model):
@@ -87,15 +87,18 @@ def endpoint_url(model):
         return adapters.laya_endpoint()
     if provider == "workers-ai":
         return adapters.workers_ai_endpoint()
+    if provider == "fastino-glide":
+        from .fastino import glide_endpoint
+        return glide_endpoint()
     if provider == "openrouter-decisions":
         from .openrouter_decisions import URL
         return URL
     if provider in ("kev", "sieve", "prism", "quyet", "drex", "bielik-one"):
         from importlib import import_module
         return import_module(f".{provider.replace('-', '_')}", __package__).endpoint()
-    from . import sage, tev1
+    from . import fastino, sage, tev1
     fixed = {"typesafe": adapters.TYPESAFE_URL, "djev": adapters.DJEV_URL, "sarvam": adapters.SARVAM_URL,
-             "sage": sage.URL, "tev1": tev1.URL}
+             "sage": sage.URL, "tev1": tev1.URL, "fastino-decide": fastino.CHAT_URL}
     return fixed.get(provider)
 
 
@@ -200,6 +203,12 @@ def preflight(model):
     elif provider == "drex":
         from .drex import api_key, endpoint
         endpoint()
+        api_key()
+    elif provider == "fastino-glide":
+        from .fastino import api_key, glide_endpoint
+        api_key(glide_endpoint())
+    elif provider == "fastino-decide":
+        from .fastino import api_key
         api_key()
     elif provider == "workers-ai":
         adapters.workers_ai_endpoint()
