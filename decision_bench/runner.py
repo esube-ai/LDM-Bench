@@ -73,6 +73,32 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+# Providers whose endpoint comes from the environment, so a run records which endpoint it measured.
+ENDPOINT_PROVIDERS = ("openai-compatible", "kev", "sieve", "prism", "quyet", "drex", "laya", "workers-ai",
+                      "openrouter-decisions", "bielik-one")
+
+
+def endpoint_url(model):
+    """The URL an HTTP provider calls, or None for a CLI provider."""
+    provider = model["provider"]
+    if provider == "openai-compatible":
+        return openai_compat.base_url()
+    if provider == "laya":
+        return adapters.laya_endpoint()
+    if provider == "workers-ai":
+        return adapters.workers_ai_endpoint()
+    if provider == "openrouter-decisions":
+        from .openrouter_decisions import URL
+        return URL
+    if provider in ("kev", "sieve", "prism", "quyet", "drex", "bielik-one"):
+        from importlib import import_module
+        return import_module(f".{provider.replace('-', '_')}", __package__).endpoint()
+    from . import sage, tev1
+    fixed = {"typesafe": adapters.TYPESAFE_URL, "djev": adapters.DJEV_URL, "sarvam": adapters.SARVAM_URL,
+             "sage": sage.URL, "tev1": tev1.URL}
+    return fixed.get(provider)
+
+
 def frozen_config(model, cases, all_cases, manifest, api_model=None):
     """Everything that defines the measurement. Resuming requires an identical frozen configuration."""
     cfg = {"suite": manifest.get("suite"), "corpus_version": manifest.get("version"),
@@ -80,13 +106,8 @@ def frozen_config(model, cases, all_cases, manifest, api_model=None):
            "model_id": model["id"], "provider": model["provider"], "api_model": api_model or model["model"],
            "request": model.get("request", {}), "vision": bool(model.get("vision")),
            "selected_case_ids": [c["id"] for c in cases]}
-    if model["provider"] == "openai-compatible":
-        cfg["endpoint_id"] = openai_compat.endpoint_id(openai_compat.base_url())
-    elif model["provider"] == "laya":
-        cfg["endpoint_id"] = openai_compat.endpoint_id(adapters.laya_endpoint())
-    elif model["provider"] == "openrouter-decisions":
-        from .openrouter_decisions import URL
-        cfg["endpoint_id"] = openai_compat.endpoint_id(URL)
+    if model["provider"] in ENDPOINT_PROVIDERS:
+        cfg["endpoint_id"] = openai_compat.endpoint_id(endpoint_url(model))
     return cfg
 
 
@@ -159,6 +180,30 @@ def preflight(model):
         raise CallError("SAGE_API_KEY is not set; see .env.example", status="auth_missing")
     elif provider == "laya":
         adapters.laya_key(adapters.laya_endpoint())
+    elif provider == "bielik-one":
+        from .bielik_one import endpoint
+        endpoint()
+    elif provider == "sarvam" and not config.env_value("SARVAM_API_KEY"):
+        raise CallError("SARVAM_API_KEY is not set; see .env.example", status="auth_missing")
+    elif provider == "kev":
+        from .kev import api_key, endpoint
+        api_key(endpoint())
+    elif provider == "sieve":
+        from .sieve import endpoint
+        endpoint()
+    elif provider == "prism":
+        from .prism import api_key, endpoint
+        api_key(endpoint())
+    elif provider == "quyet":
+        from .quyet import api_key, endpoint
+        api_key(endpoint())
+    elif provider == "drex":
+        from .drex import api_key, endpoint
+        endpoint()
+        api_key()
+    elif provider == "workers-ai":
+        adapters.workers_ai_endpoint()
+        adapters.workers_ai_key()
     elif provider in ("claude-cli", "codex-cli"):
         adapters.executable("claude" if provider == "claude-cli" else "codex")
 
@@ -256,7 +301,7 @@ def _run(args, model, cases, cfg, run_id, folder):
                          provider_duration_ms=result.get("provider_duration_ms"))
                 record.update({k: result.get(k) for k in ("usage", "cost_usd", "cost_basis", "resolved_model",
                                "output_text", "provider_duration_ms", "finish_reason", "output_validation_error",
-                               "output_wrapper_normalization", "command", "images_sent") if k in result})
+                               "output_wrapper_normalization", "command", "images_sent", "images_resized") if k in result})
                 record["raw_response"] = result["response"]
                 record["inference_input"] = result["payload"]
                 record["answers"] = normalize_answers(result["response"], case, result["source"])

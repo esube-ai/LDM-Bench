@@ -10,6 +10,10 @@ requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = []
 
+[project.optional-dependencies]
+# Only for models whose provider rejects some image sizes (image_min_side / image_max_side in config/models.json).
+images = ["pillow>=12.3"]
+
 [project.scripts]
 decision-bench = "decision_bench.__main__:main"
 ldm-bench = "decision_bench.__main__:main"

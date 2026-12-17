@@ -8,17 +8,25 @@ import re
 
 from . import corpus
 
-PROVIDERS = {"openai-compatible", "openrouter-decisions", "typesafe", "djev", "sage", "tev1", "laya", "claude-cli", "codex-cli"}
+PROVIDERS = {"bielik-one", "openai-compatible", "openrouter-decisions", "typesafe", "kev", "sieve", "prism", "quyet", "sarvam", "drex", "djev", "sage", "tev1", "laya", "workers-ai", "claude-cli", "codex-cli"}
 MODEL_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,63}")
 REQUEST_KEYS = {
-    "openrouter-decisions": set(),
+    "bielik-one": {"read_twice", "read_twice_max_input_tokens", "permutations", "questions_before_state", "reasoning", "temperature"},
+    "openrouter-decisions": {"image_min_side", "image_max_side", "state_as_text"},
     "openai-compatible": {"response_format", "token_limit_field", "max_output_tokens", "reasoning_effort",
                           "temperature", "json_wrapper_policy"},
     "typesafe": set(),
+    "kev": set(),
+    "sieve": set(),
+    "prism": set(),
+    "quyet": set(),
+    "sarvam": set(),
+    "drex": set(),
     "djev": set(),
     "sage": set(),
     "tev1": set(),
     "laya": set(),
+    "workers-ai": set(),
     "claude-cli": {"reasoning_effort"},
     "codex-cli": {"reasoning_effort"},
 }
@@ -37,7 +45,7 @@ def env_value(name):
         return os.environ[name]
     path = corpus.ROOT / ".env"
     if path.exists():
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             key, sep, value = line.partition("=")
             if sep and key.strip() == name and not key.strip().startswith("#"):
                 return value.strip().strip("\"'") or None
@@ -68,6 +76,13 @@ def _check_model(m):
         raise ConfigError(f"{where}: token_limit_field must be max_tokens or max_completion_tokens")
     if request.get("json_wrapper_policy", "allow_single_code_fence") not in ("allow_single_code_fence", "strict"):
         raise ConfigError(f"{where}: json_wrapper_policy must be allow_single_code_fence or strict")
+    for key in ("image_min_side", "image_max_side"):
+        if key in request and (type(request[key]) is not int or request[key] < 1):
+            raise ConfigError(f"{where}: {key} must be a positive whole number of pixels")
+    if request.get("image_min_side", 0) > request.get("image_max_side", math.inf):
+        raise ConfigError(f"{where}: image_min_side is larger than image_max_side")
+    if not isinstance(request.get("state_as_text", False), bool):
+        raise ConfigError(f"{where}: state_as_text must be true or false")
     if "vision" in m and not isinstance(m["vision"], bool):
         raise ConfigError(f"{where}: vision must be true or false")
     pricing = m.get("pricing")
@@ -82,15 +97,27 @@ def _check_model(m):
             raise ConfigError(f"{where}: pricing.source_url must be an https URL")
 
 
+def _read():
+    return json.loads((corpus.ROOT / "config/models.json").read_text(encoding="utf-8"))
+
+
 def load_models():
-    data = json.loads((corpus.ROOT / "config/models.json").read_text())
-    models = data.get("models", [])
+    models = _read().get("models", [])
     ids = [m.get("id") for m in models]
     if len(ids) != len(set(ids)):
         raise ConfigError("config/models.json: duplicate model ids")
     for m in models:
         _check_model(m)
     return models
+
+
+def load_logos():
+    """Vendor name to the vendor's domain, which names site/assets/logos/<domain>.png."""
+    logos = _read().get("logos", {})
+    for vendor, domain in logos.items():
+        if not isinstance(domain, str) or not MODEL_ID.fullmatch(domain):
+            raise ConfigError(f'config/models.json logos "{vendor}": use the vendor\'s domain, for example google.com')
+    return logos
 
 
 def get_model(model_id):

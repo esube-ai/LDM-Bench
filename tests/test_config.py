@@ -30,6 +30,27 @@ class Config(unittest.TestCase):
             with self.assertRaises(config.ConfigError):
                 config.get_model("missing")
 
+    def test_image_limits_are_positive_ordered_sides(self):
+        decisions = {"id": "decider", "label": "Decider", "vendor": "Test", "provider": "openrouter-decisions",
+                     "model": "test/decider", "vision": True}
+        bad = [{"image_min_side": 0}, {"image_max_side": "big"}, {"image_min_side": True},
+               {"image_min_side": 600, "image_max_side": 500}, {"state_as_text": "yes"}]
+        with fixtures.repo() as root:
+            for request in bad:
+                self.write(root, [dict(decisions, request=request)])
+                with self.assertRaises(config.ConfigError, msg=str(request)):
+                    config.load_models()
+            self.write(root, [dict(decisions, request={"image_min_side": 280, "image_max_side": 1568})])
+            self.assertEqual(config.get_model("decider")["request"]["image_max_side"], 1568)
+
+    def test_logos_name_a_vendor_domain(self):
+        with fixtures.repo() as root:
+            self.assertEqual(config.load_logos(), {"Test": "example.com"})
+            for domain in ("../secrets", "logos/x.png", "", 1):
+                (root / "config/models.json").write_text(json.dumps({"models": [], "logos": {"Test": domain}}))
+                with self.assertRaises(config.ConfigError, msg=repr(domain)):
+                    config.load_logos()
+
     def test_env_file_is_read_after_the_environment(self):
         with fixtures.repo({"DECISION_BENCH_API_KEY": "from-env"}) as root:
             (root / ".env").write_text("# comment\nDECISION_BENCH_BASE_URL='http://localhost:1/v1'\nDECISION_BENCH_API_KEY=from-file\n")
