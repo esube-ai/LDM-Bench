@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from decision_bench import adapters, openai_compat, sieve
-from decision_bench.errors import CallError
+from ldm_bench import adapters, openai_compat, sieve
+from ldm_bench.errors import CallError
 
 
 class SieveEndpoint(unittest.TestCase):

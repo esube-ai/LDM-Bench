@@ -8,14 +8,14 @@ import urllib.error
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from decision_bench import adapters, openai_compat, runner
-from decision_bench.errors import CallError
+from ldm_bench import adapters, openai_compat, runner
+from ldm_bench.errors import CallError
 
 import fixtures
 
 
 def args(model="fake-typesafe", **kw):
-    """Run arguments, as in test_runner (kept here so this file runs without the bench-v4 corpus tests)."""
+    """Run arguments, as in test_runner (kept here so this file runs on its own)."""
     base = dict(model=model, run_id="test-run", api_model=None, jobs=1, timeout=5, max_attempts=2, limit=None,
                 ids=None, retry_errors=False)
     base.update(kw)
@@ -63,7 +63,7 @@ class ClaudeAndCodex(unittest.TestCase):
         self.assertEqual(json.loads(out["output_text"]), ANSWER)
 
     def test_cli_runs_in_an_empty_directory_without_harness_secrets(self):
-        env = {"DECISION_BENCH_API_KEY": "harness-key", "TYPESAFE_API_KEY": "ts-key", "DJEV_API_KEY": "djev-key", "SAGE_API_KEY": "sage-key", "TOGETHER_API_KEY": "together-key",
+        env = {"LDM_BENCH_API_KEY": "harness-key", "TYPESAFE_API_KEY": "ts-key", "DJEV_API_KEY": "djev-key", "SAGE_API_KEY": "sage-key", "TOGETHER_API_KEY": "together-key",
                "LAYA_API_KEY": "laya-key", "LAYA_BASE_URL": "http://localhost:8000/v1",
                "PRISM_API_KEY": "prism-key", "PRISM_BASE_URL": "https://prism.example", "SARVAM_API_KEY": "sarvam-key",
                "QUYET_API_KEY": "quyet-key", "QUYET_BASE_URL": "https://quyet.example",
@@ -71,7 +71,7 @@ class ClaudeAndCodex(unittest.TestCase):
         response = {"structured_output": ANSWER, "is_error": False, "usage": {}}
         _, call = self.run_cli(SONNET, json.dumps(response), env=env)
         child = call.call_args.kwargs["env"]
-        self.assertNotIn("DECISION_BENCH_API_KEY", child)
+        self.assertNotIn("LDM_BENCH_API_KEY", child)
         self.assertNotIn("TYPESAFE_API_KEY", child)
         self.assertNotIn("DJEV_API_KEY", child)
         self.assertNotIn("SAGE_API_KEY", child)
@@ -85,7 +85,7 @@ class ClaudeAndCodex(unittest.TestCase):
         self.assertNotIn("QUYET_BASE_URL", child)
         self.assertNotIn("BIELIK_ONE_API_KEY", child)
         self.assertNotIn("BIELIK_ONE_BASE_URL", child)
-        self.assertIn("decision-bench-", str(call.call_args.kwargs["cwd"]))
+        self.assertIn("ldm-bench-", str(call.call_args.kwargs["cwd"]))
 
     def test_effort_comes_from_config(self):
         _, call = self.run_cli(HAIKU, json.dumps({"structured_output": ANSWER, "usage": {}, "is_error": False}))
@@ -324,7 +324,7 @@ class WorkersAI(unittest.TestCase):
 
     def test_preflight_and_endpoint_id(self):
         with fixtures.repo(self.ENV):
-            with patch("decision_bench.config.load_models", return_value=[self.MODEL]):
+            with patch("ldm_bench.config.load_models", return_value=[self.MODEL]):
                 _, _, cfg, _ = runner.prepare(args(model="cloudflare-clef-2", run_id=None))
             self.assertEqual(cfg["provider"], "workers-ai")
             self.assertEqual(cfg["endpoint_id"], openai_compat.endpoint_id(adapters.WORKERS_AI_URL.format(account="abc123")))

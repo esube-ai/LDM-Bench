@@ -3,8 +3,8 @@ import json
 import unittest
 from unittest.mock import MagicMock, patch
 
-from decision_bench import adapters, drex, openai_compat, runner
-from decision_bench.errors import CallError
+from ldm_bench import adapters, drex, openai_compat, runner
+from ldm_bench.errors import CallError
 from test_adapters import CASE, args
 
 import fixtures
@@ -52,7 +52,7 @@ class Drex(unittest.TestCase):
 
     def test_preflight_and_endpoint_id(self):
         with fixtures.repo({"DREX_BASE_URL": "https://console.example/v1", "NACE_API_KEY": "synthetic-drex-key"}):
-            with patch("decision_bench.config.load_models", return_value=[self.MODEL]):
+            with patch("ldm_bench.config.load_models", return_value=[self.MODEL]):
                 _, _, cfg, _ = runner.prepare(args(model="drex-max", run_id=None))
             self.assertEqual(cfg["provider"], "drex")
             self.assertEqual(cfg["endpoint_id"], openai_compat.endpoint_id("https://console.example/v1/systemone"))

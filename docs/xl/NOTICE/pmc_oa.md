@@ -11,9 +11,9 @@
   without a Creative Commons licence URL, are dropped. Reference entries are bibliographic facts.
 - Attribution: "Data from the NLM PubMed Central (PMC) Article Datasets (https://registry.opendata.aws/ncbi-pmc)";
   each row names its PMCID, version, publication date and licence in its provenance. Rows may not reflect the
-  most current version of an article held by NLM. NLM does not endorse Decision Bench XL.
+  most current version of an article held by NLM. NLM does not endorse LDM-Bench.
 - Removal route: PMC article questions go to NLM (https://pmc.ncbi.nlm.nih.gov/about/contact/); a row is removed
-  from Decision Bench XL by a new corpus version.
+  from LDM-Bench by a new corpus version.
 - XL processing: SCI-6 passages mask one single-reference citation marker and show other markers as [ref];
   SCI-5 drops captions that mention reproduction, adaptation, permission, copyright, patients, photographs or cases,
   and case reports, and removes figure labels from captions; SCI-4 shows one sentence with its test result and drops

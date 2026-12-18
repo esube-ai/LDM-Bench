@@ -7,7 +7,7 @@ from systemone_gate import refusal, require_key
 
 REPO, REVISION = "mukaddamzaid/amos-1-large", "362f4dc8da538beda4157a882bfabc4bc6a4538a"
 MODEL = "amos-1-large"
-APP = "decision-bench-amos-1-large"
+APP = "ldm-bench-amos-1-large"
 MAX_LEN = 131072
 ROTATIONS = int(os.environ.get("AMOS_ROTATIONS", "4"))
 if ROTATIONS < 1:

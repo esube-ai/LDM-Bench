@@ -15,5 +15,5 @@
   the permission of The MITRE Corporation." MITRE grants a non-exclusive, royalty-free license to use ATT&CK for
   research, development, and commercial purposes provided MITRE's copyright designation and this license are
   reproduced (see the mitre-attack NOTICE).
-- Removal route: open an issue on the Decision Bench repository naming the row id or detection id; the row is
+- Removal route: open an issue on the LDM-Bench repository naming the row id or detection id; the row is
   removed in the next corpus version.

@@ -3,9 +3,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-from decision_bench import adapters, bielik_one, config, runner
-from decision_bench.errors import CallError
-from decision_bench.corpus import JUDGMENT_POLICY, public_input
+from ldm_bench import adapters, bielik_one, config, runner
+from ldm_bench.errors import CallError
+from ldm_bench.corpus import JUDGMENT_POLICY, public_input
 import fixtures
 
 
@@ -108,7 +108,7 @@ class BielikOne(unittest.TestCase):
                                    "https://bielik.example.com/v1/systemone", None, "Bielik", extra={name: "replace"})
 
     def test_new_credentials_are_redacted_and_removed_from_cli_environment(self):
-        from decision_bench import openai_compat
+        from ldm_bench import openai_compat
         key = fixtures.FAKE_KEY
         base = "https://bielik.example.com/v1"
         with fixtures.repo({"BIELIK_ONE_BASE_URL": base, "BIELIK_ONE_API_KEY": key}):

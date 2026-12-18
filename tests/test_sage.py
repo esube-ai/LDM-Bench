@@ -4,9 +4,9 @@ import json
 import unittest
 import urllib.error
 from unittest.mock import MagicMock, patch
-from decision_bench import adapters, sage, results
-from decision_bench.errors import CallError
-from decision_bench.scoring import normalize_answers, score
+from ldm_bench import adapters, sage, results
+from ldm_bench.errors import CallError
+from ldm_bench.scoring import normalize_answers, score
 from test_adapters import CASE
 
 MODEL = {"id": "sage", "provider": "sage", "model": "levanto-sage-v1.1"}

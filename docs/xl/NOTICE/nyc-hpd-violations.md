@@ -12,7 +12,7 @@
   version and describe modifications (this notice). Flagged for AE: municipal data is not on the spec's licence list
   by name, and the nyc.gov terms-of-use page could not be read from the build network (403).
 - Attribution: "Data: NYC Department of Housing Preservation and Development, via NYC Open Data (dataset wvxf-dwi5,
-  query of 2026-10-09). Modified for Decision Bench XL as described below."
+  query of 2026-10-09). Modified for LDM-Bench as described below."
 - Removal route: open an issue in this repository; the row is removed in the next corpus version.
 - Modifications: only the violation description, story, class and rent-impairing fields are used. Code section
   citations and order numbers in the description are replaced by "[code section]"/"[code]" (they determine the

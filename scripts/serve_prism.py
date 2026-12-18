@@ -7,7 +7,7 @@ import modal
 from systemone_gate import refusal, require_key
 
 REPO, REVISION = "sarvamai/prism", "417cf26c2eea27286a803dd721b4e78698bdb875"
-APP = "decision-bench-sarvam-prism"
+APP = "ldm-bench-sarvam-prism"
 
 app = modal.App(APP)
 cache = modal.Volume.from_name(f"{APP}-cache", create_if_missing=True)

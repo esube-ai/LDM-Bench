@@ -9,8 +9,8 @@ import sys
 import unittest
 from unittest.mock import patch
 
-from decision_bench import adapters, config, corpus, runner
-from decision_bench.errors import CallError
+from ldm_bench import adapters, config, corpus, runner
+from ldm_bench.errors import CallError
 
 CLI_PROVIDERS = {"claude-cli", "codex-cli"}
 
@@ -37,7 +37,7 @@ class ModelCatalog(unittest.TestCase):
             # Ignore a local .env too, wherever a module imported env_value by name.
             for name in ("config", "adapters", "openai_compat", "openrouter_decisions", "sage", "tev1",
                          "kev", "sieve", "prism", "quyet", "drex"):
-                module = importlib.import_module(f"decision_bench.{name}")
+                module = importlib.import_module(f"ldm_bench.{name}")
                 if hasattr(module, "env_value"):
                     stack.enter_context(patch.object(module, "env_value", return_value=None))
             stack.enter_context(patch.object(adapters.urllib.request, "build_opener",

@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from decision_bench import adapters, openai_compat, quyet, runner
-from decision_bench.errors import CallError
+from ldm_bench import adapters, openai_compat, quyet, runner
+from ldm_bench.errors import CallError
 
 ENV = {"QUYET_BASE_URL": "https://quyet.example", "QUYET_API_KEY": "test-quyet-key"}
 

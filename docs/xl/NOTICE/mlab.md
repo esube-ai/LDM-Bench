@@ -12,6 +12,6 @@
   2026-10-09.
 - Attribution: "Data from Measurement Lab (M-Lab), https://www.measurementlab.net."
 - Removal route: M-Lab handles data requests from test users (privacy policy, support@measurementlab.net); a row is
-  removed from Decision Bench XL by a new corpus version.
+  removed from LDM-Bench by a new corpus version.
 - XL processing: no IP address is shown. The traceroute destination (the NDT client) and the last router before it
   are removed; hops are shown by number with the AS number and AS name from M-Lab's annotation and the minimum RTT.

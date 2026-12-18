@@ -126,7 +126,7 @@ def get_model(model_id):
     for m in load_models():
         if m["id"] == model_id:
             return m
-    raise ConfigError(f"Unknown model id {model_id!r}; see config/models.json or run `python3 -m decision_bench models`")
+    raise ConfigError(f"Unknown model id {model_id!r}; see config/models.json or run `python3 -m ldm_bench models`")
 
 
 def display(m):

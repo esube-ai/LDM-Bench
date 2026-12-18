@@ -11,7 +11,7 @@
 - Attribution: "DocLayNet by IBM Research (Deep Search), licensed under CDLA-Permissive-1.0." The CDLA-Permissive
   1.0 text is at https://cdla.dev/permissive-1-0/ . Changes: page images are re-encoded with a red rectangle drawn
   by code.
-- Removal route: contact deepsearch-core@zurich.ibm.com (dataset card); a row is removed from Decision Bench XL by a
+- Removal route: contact deepsearch-core@zurich.ibm.com (dataset card); a row is removed from LDM-Bench by a
   new corpus version.
 - XL processing: one red rectangle per image (an annotated box, or for the abstain_escalate variant an empty area
   placed by code); the text rendering names only the document type.

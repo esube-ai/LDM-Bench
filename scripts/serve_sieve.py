@@ -11,7 +11,7 @@ from systemone_gate import refusal, require_key
 
 REPO, REVISION = "sthanika-ai/Sieve-31B-v4", "464dc7f46e150407aec322634d321071ba4b433f"
 SIEVE = "1e64657c930f91db7119b5638774c0f11a77e441"
-APP = "decision-bench-sieve-31b-v4"
+APP = "ldm-bench-sieve-31b-v4"
 PORT = 8020
 
 app = modal.App(APP)

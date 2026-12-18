@@ -10,6 +10,6 @@
 - Attribution: "Schema-Guided Dialogue Dataset, Google Research, CC BY-SA 4.0." Rows derived from SGD are shared
   under CC BY-SA 4.0 (share-alike).
 - Removal route: open an issue at https://github.com/google-research-datasets/dstc8-schema-guided-dialogue ; a row
-  is removed from Decision Bench XL by a new corpus version.
+  is removed from LDM-Bench by a new corpus version.
 - XL processing: travel and hospitality dialogues only; conversation cut at the decision turn; rows whose text
   matches the PII patterns of gate G10 (e.g. phone-number-shaped strings) are dropped. Changes: truncation only.

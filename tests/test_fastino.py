@@ -3,9 +3,9 @@ import json
 import unittest
 from unittest.mock import MagicMock, patch
 
-from decision_bench import adapters, fastino, openai_compat, runner
-from decision_bench.errors import CallError
-from decision_bench.scoring import normalize_answers
+from ldm_bench import adapters, fastino, openai_compat, runner
+from ldm_bench.errors import CallError
+from ldm_bench.scoring import normalize_answers
 from test_adapters import CASE, args
 
 import fixtures
@@ -94,7 +94,7 @@ class GLiDE(unittest.TestCase):
 
     def test_preflight_and_endpoint_id(self):
         with fixtures.repo({"FASTINO_API_KEY": KEY}):
-            with patch("decision_bench.config.load_models", return_value=[self.MODEL]):
+            with patch("ldm_bench.config.load_models", return_value=[self.MODEL]):
                 _, _, cfg, _ = runner.prepare(args(model="fastino-glide", run_id=None))
         self.assertEqual(cfg["endpoint_id"], openai_compat.endpoint_id("https://api.fastino.ai/v1/systemone"))
 

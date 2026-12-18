@@ -12,6 +12,6 @@
 - Attribution: "From Wikipedia (https://en.wikipedia.org/), by Wikipedia contributors, CC BY-SA 4.0. Changes: wiki
   markup, templates, references and tables removed; text shortened." Each row names the article and revision id in
   its provenance and links that revision in `source.url`; the contributor list is in the revision's history.
-- Removal route: a row is removed from Decision Bench XL by a new corpus version on request.
+- Removal route: a row is removed from LDM-Bench by a new corpus version on request.
 - XL processing: maintenance templates (including the gold tag) never shown; text cut to about 3,000 characters;
   revisions saved on or after 2026-01-01 only in the private split.

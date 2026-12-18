@@ -37,7 +37,7 @@ GPU_FOR = {"jaredpalmer/kev-0.8b": ["L4", "L40S"], "jaredpalmer/kev-4b": ["L40S"
            "jaredpalmer/kev-27b": ["B200", "H200", "H100"]}
 
 # Deploy-time settings travel in the image env, so the container evaluates this file with the same values.
-SETTINGS = {"KEV_MODEL": "jaredpalmer/kev-27b@af0e6d551bdc2cc724f3e9d7a8bee1cd4fb8f7bf", "KEV_APP_NAME": "decision-bench-kev-27b", "KEV_MIN_CONTAINERS": "0", "KEV_GPU": "H100", "KEV_REGION": "", "KEV_FLASH": "0",
+SETTINGS = {"KEV_MODEL": "jaredpalmer/kev-27b@af0e6d551bdc2cc724f3e9d7a8bee1cd4fb8f7bf", "KEV_APP_NAME": "ldm-bench-kev-27b", "KEV_MIN_CONTAINERS": "0", "KEV_GPU": "H100", "KEV_REGION": "", "KEV_FLASH": "0",
             "KEV_TRUNCATE_STATES": "0"}   # read by kev.serve in the container (kev.serve.Server.truncate_states)
 SETTINGS = {k: os.environ.get(k, v) for k, v in SETTINGS.items()}
 MODEL = SETTINGS["KEV_MODEL"]
@@ -61,7 +61,7 @@ image = (
     .env({"HF_HOME": "/hf", "HF_HUB_DISABLE_PROGRESS_BARS": "1", "TOKENIZERS_PARALLELISM": "false", "PYTHONUNBUFFERED": "1",
           "TRITON_CACHE_DIR": "/hf/triton-cache", **SETTINGS})
 )
-cache = modal.Volume.from_name("decision-bench-kev-27b-cache", create_if_missing=True)
+cache = modal.Volume.from_name("ldm-bench-kev-27b-cache", create_if_missing=True)
 QUESTIONS = {"department": {"type": "choice", "instructions": "Which team should handle this?",
                             "criteria": {"returns": "Exchanges, refunds", "shipping": "Delivery, delays", "billing": "Charges, payments"}},
              "escalate": {"type": "noul", "instructions": "Does this need urgent human attention?"},

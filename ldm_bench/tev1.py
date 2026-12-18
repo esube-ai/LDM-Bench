@@ -36,7 +36,7 @@ def completion(model, case, timeout, api_model=None):
         "chat_template_kwargs": {"enable_thinking": False}}
     req = urllib.request.Request(URL, data=json.dumps(payload).encode(), headers={
         "Authorization": f"Bearer {key}", "Content-Type": "application/json",
-        "User-Agent": "DecisionBench/1.0 (Tev1 classification evaluation)"})
+        "User-Agent": "LDM-Bench/1.0 (Tev1 classification evaluation)"})
 
     def redact(value):
         return openai_compat.redact(value, extra_secrets=(key,), extra_endpoints=(URL,))
