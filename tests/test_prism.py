@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import patch
 
-from decision_bench import adapters, openai_compat, prism, runner
-from decision_bench.errors import CallError
+from ldm_bench import adapters, openai_compat, prism, runner
+from ldm_bench.errors import CallError
 
 ENV = {"PRISM_BASE_URL": "https://prism.example", "PRISM_API_KEY": "test-prism-key"}
 

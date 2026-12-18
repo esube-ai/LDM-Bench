@@ -10,7 +10,7 @@
 - Attribution (requested, not required): "Data provided by the U.S. Food and Drug Administration
   (https://open.fda.gov)".
 - Removal route: corrections go to FDA through openFDA (https://open.fda.gov/about/contact/); a row is removed from
-  Decision Bench XL by a new corpus version.
+  LDM-Bench by a new corpus version.
 - XL processing: 'Not Yet Classified' records are dropped; one product per recall event; the recalling firm, its
   address, status and termination fields are not shown; long lot-code lists are truncated to 400 characters;
   records matching the PII patterns of gate G10 are dropped.

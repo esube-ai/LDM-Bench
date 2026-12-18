@@ -12,7 +12,7 @@
 - Attribution: "APHIS inspection data collected by the Data Liberation Project and Big Local News
   (github.com/data-liberation-project/aphis-inspection-reports), from USDA APHIS Animal Care inspection reports."
 - Removal route: corrections to the parsed data go to the Data Liberation Project (repository issues); a row is
-  removed from Decision Bench XL by a new corpus version.
+  removed from LDM-Bench by a new corpus version.
 - XL processing: AGR-3 and AGR-4 use disjoint inspections (hash of the report id); licensee and site names are
   replaced by "[licensee]"; the end-of-report trailer (exit briefing, inspector lines) is cut; e-mail and phone
   strings become placeholders; citations whose narrative states the section number (AGR-3) or a severity word

@@ -11,7 +11,7 @@
   (CC BY 4.0), UCI Machine Learning Repository."
 - Changes: URLs are defanged (hxxp scheme, [.] in host names) and never fetched; page titles mis-decoded as cp1252
   are repaired; only a subset of page-structure features is shown; derived similarity scores are not shown.
-- Removal route: open an issue on the Decision Bench repository naming the row id or the dataset FILENAME; the row
+- Removal route: open an issue on the LDM-Bench repository naming the row id or the dataset FILENAME; the row
   is removed in the next corpus version.
 - XL processing: URLs or titles over 300 characters and rows matching gate G10's PII or credential patterns are
   dropped. Label provenance is not documented by the dataset (known limitation).

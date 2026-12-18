@@ -5,8 +5,8 @@ import json
 import unittest
 from unittest.mock import MagicMock, patch
 
-from decision_bench import adapters, openai_compat, openrouter_decisions, runner, results, corpus
-from decision_bench.errors import CallError
+from ldm_bench import adapters, openai_compat, openrouter_decisions, runner, results, corpus
+from ldm_bench.errors import CallError
 from test_adapters import CASE
 from fixtures import repo
 
@@ -63,7 +63,7 @@ class OpenRouterDecisions(unittest.TestCase):
         self.assertEqual(with_image[1]["image_url"]["url"], "data:image/png;base64,aW1hZ2U=")
 
     def test_preflight_requires_own_key_and_persistence_redacts_it(self):
-        with repo({"DECISION_BENCH_API_KEY": "synthetic-" + "other-key"}):
+        with repo({"LDM_BENCH_API_KEY": "synthetic-" + "other-key"}):
             with self.assertRaises(CallError) as error:
                 runner.preflight(self.MODEL)
             self.assertEqual(error.exception.status, "auth_missing")
@@ -108,7 +108,7 @@ except ImportError:
     Image = None
 
 
-@unittest.skipUnless(Image, "pip install 'decision-bench[images]' to test image resizing")
+@unittest.skipUnless(Image, "pip install 'ldm-bench[images]' to test image resizing")
 class ImageLimits(unittest.TestCase):
     """A provider that rejects images outside a side range (Jev 1.14 on OpenRouter: 280 to 1568 px) gets the row's
     images rescaled to fit, keeping the aspect ratio and the format."""

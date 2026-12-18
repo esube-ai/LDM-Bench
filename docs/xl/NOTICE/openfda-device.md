@@ -12,7 +12,7 @@
 - Attribution (requested, not required): "Data provided by the U.S. Food and Drug Administration
   (https://open.fda.gov)".
 - Removal route: corrections go to FDA through openFDA (https://open.fda.gov/about/contact/); a row is removed from
-  Decision Bench XL by a new corpus version.
+  LDM-Bench by a new corpus version.
 - XL processing: one product per recall event; MFG-1 and MFG-2 use disjoint recall events (hash partition of the
   event number); the recalling firm, its address, contact fields, FEI number, status and termination fields are
   never shown; root cause fields are hidden in MFG-1 and the classification in MFG-2; 'Other', 'Under Investigation

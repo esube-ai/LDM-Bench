@@ -8,7 +8,7 @@
 - Licence id in rows: `MIT`. The repository's LICENSE (read at the pinned commit) is the MIT License, Copyright (c)
   2019 Pawel Budzianowski, and covers the repository contents including the data.
 - Attribution: "MultiWOZ 2.2, Copyright (c) 2019 Pawel Budzianowski, MIT License."
-- Removal route: open an issue at https://github.com/budzianowski/multiwoz ; a row is removed from Decision Bench XL
+- Removal route: open an issue at https://github.com/budzianowski/multiwoz ; a row is removed from LDM-Bench
   by a new corpus version.
 - XL processing: dialogues are crowd-written Wizard-of-Oz role play (no real guests). Venue names are masked in the
   conversation; only the conversation up to the last constraint change is shown; venue tables keep name and the

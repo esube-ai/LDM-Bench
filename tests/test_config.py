@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from decision_bench import config
+from ldm_bench import config
 
 import fixtures
 
@@ -52,10 +52,10 @@ class Config(unittest.TestCase):
                     config.load_logos()
 
     def test_env_file_is_read_after_the_environment(self):
-        with fixtures.repo({"DECISION_BENCH_API_KEY": "from-env"}) as root:
-            (root / ".env").write_text("# comment\nDECISION_BENCH_BASE_URL='http://localhost:1/v1'\nDECISION_BENCH_API_KEY=from-file\n")
-            self.assertEqual(config.env_value("DECISION_BENCH_BASE_URL"), "http://localhost:1/v1")
-            self.assertEqual(config.env_value("DECISION_BENCH_API_KEY"), "from-env")
+        with fixtures.repo({"LDM_BENCH_API_KEY": "from-env"}) as root:
+            (root / ".env").write_text("# comment\nLDM_BENCH_BASE_URL='http://localhost:1/v1'\nLDM_BENCH_API_KEY=from-file\n")
+            self.assertEqual(config.env_value("LDM_BENCH_BASE_URL"), "http://localhost:1/v1")
+            self.assertEqual(config.env_value("LDM_BENCH_API_KEY"), "from-env")
             self.assertIsNone(config.env_value("TYPESAFE_API_KEY"))
 
     def test_price_estimate(self):

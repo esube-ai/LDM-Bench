@@ -9,6 +9,6 @@
   publication. Narrative text was written by consumers, not by CFPB.
 - Attribution: "Data from the CFPB Consumer Complaint Database."
 - Removal route: complaints can be raised with CFPB at https://www.consumerfinance.gov/complaint/ ; a row is removed
-  from Decision Bench XL by a new corpus version.
+  from LDM-Bench by a new corpus version.
 - XL processing: company names, issue and response fields are not shown; narratives shorter than 250 characters,
   more than 25% redacted, or matching the PII patterns of gate G10 are dropped.

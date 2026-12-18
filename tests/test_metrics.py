@@ -1,6 +1,6 @@
 import unittest
 
-from decision_bench.metrics import (attempt_totals, consolidate_attempts, paired_comparison, quantile, reliability,
+from ldm_bench.metrics import (attempt_totals, consolidate_attempts, paired_comparison, quantile, reliability,
                                     risk_coverage, summarize, wilson)
 
 

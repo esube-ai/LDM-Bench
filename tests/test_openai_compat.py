@@ -6,9 +6,9 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-from decision_bench import openai_compat as oc
-from decision_bench.errors import CallError
-from decision_bench.scoring import normalize_answers
+from ldm_bench import openai_compat as oc
+from ldm_bench.errors import CallError
+from ldm_bench.scoring import normalize_answers
 
 from fake_server import FakeEndpoint
 

@@ -5,7 +5,7 @@ import modal
 from systemone_gate import refusal, require_key
 
 REPO, REVISION = "Cloudflare/clef-2", "0fe0dd34811ce7402715d7f37ea48ae3147394df"
-APP = "decision-bench-clef-2"
+APP = "ldm-bench-clef-2"
 MAX_LEN = 16384
 
 app = modal.App(APP)

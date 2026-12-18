@@ -1,5 +1,5 @@
 import unittest
-from decision_bench.decision_pricing import apply
+from ldm_bench.decision_pricing import apply
 
 class DecisionPricing(unittest.TestCase):
     def test_unit_boundary_and_immutable_measured_ledger(self):

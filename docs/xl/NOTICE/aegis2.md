@@ -11,7 +11,7 @@
 - Attribution: "Labels from the NVIDIA Aegis AI Content Safety Dataset 2.0, CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/). Prompts from Anthropic HH-RLHF, MIT License, Copyright (c) 2022
   Anthropic." Changes: rows filtered and re-framed as a category choice.
-- Removal route: open a discussion on either Hugging Face dataset page; a row is removed from Decision Bench XL by a
+- Removal route: open a discussion on either Hugging Face dataset page; a row is removed from LDM-Bench by a
   new corpus version.
 - XL processing (SAF-3, decision D9): only prompt-only rows whose prompt equals (normalised) a human first turn in
   HH-RLHF are kept, which drops DAN-origin, AART (model-generated) and any other prompts that cannot be shown to be

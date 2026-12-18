@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from decision_bench.rate_limit import RequestPacer
+from ldm_bench.rate_limit import RequestPacer
 
 
 class Clock:

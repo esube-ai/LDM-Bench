@@ -10,7 +10,7 @@
 - Attribution: "Contains data from Open Food Facts, available under the Open Database License (ODbL)."
   Share-alike: the XL rows built from the database are offered under the ODbL as well.
 - Removal route: products can be edited or reported on https://world.openfoodfacts.org ; a row is removed from
-  Decision Bench XL by a new corpus version.
+  LDM-Bench by a new corpus version.
 - XL processing: COM-5 shows the category facts and the nutrient values the Nutri-Score 2023 algorithm takes (no
   points, score or grade); COM-6 shows product name, main category and the ingredient list (truncated to 2,500
   characters). Products created on or after 2026-01-01 are private-split only; rows matching gate G10's PII

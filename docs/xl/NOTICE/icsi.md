@@ -10,5 +10,5 @@
 - Attribution: "ICSI Meeting Corpus and MRDA annotations (International Computer Science Institute), licensed under
   CC BY 4.0." Changes: transcript windows are assembled from the annotations; the general tag is derived by code.
 - Removal route: contact the corpus maintainers listed on https://groups.inf.ed.ac.uk/ami/icsi/ ; a row is removed
-  from Decision Bench XL by a new corpus version.
+  from LDM-Bench by a new corpus version.
 - XL processing: speakers are shown by channel letter; rows matching the PII patterns of gate G10 are dropped.

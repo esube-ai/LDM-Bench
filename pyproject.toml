@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ldm-bench"
 version = "1.0.0"
-description = "LDM-Bench: a benchmark for Large Decision Models, built on the Decision Bench harness"
+description = "LDM-Bench: a benchmark for Large Decision Models"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = []
@@ -15,8 +15,7 @@ dependencies = []
 images = ["pillow>=12.3"]
 
 [project.scripts]
-decision-bench = "decision_bench.__main__:main"
-ldm-bench = "decision_bench.__main__:main"
+ldm-bench = "ldm_bench.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["decision_bench*"]
+include = ["ldm_bench*", "leaderboard*"]

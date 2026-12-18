@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from unittest.mock import patch
 
-from decision_bench import adapters, corpus, quyet
+from ldm_bench import adapters, corpus, quyet
 
 spec = importlib.util.spec_from_file_location("serve_quyet", Path(__file__).resolve().parents[1] / "scripts/serve_quyet.py")
 serve = importlib.util.module_from_spec(spec)
