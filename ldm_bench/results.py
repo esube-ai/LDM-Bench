@@ -1,7 +1,8 @@
 """Published results: results/<suite>/<model-id>/ holds the latest completed run for each model.
 
   metadata.json      model, request options, corpus version + sha256, harness commit, dates, coverage, totals
-  predictions.jsonl  one line per row: answer, gold, correct, raw output text, confidence, tokens, cost, latency
+  predictions.jsonl.gz  one line per row (gzip): answer, gold, correct, raw output text, confidence, tokens, cost,
+                        latency. Compressed so a full public run stays far below GitHub's file size limits.
   scores.json        overall, per-category and per-task accuracy with Wilson 95% intervals; cost, latency, tokens
   README.md          short generated summary
 
@@ -9,6 +10,7 @@ results/<suite>/leaderboard.json and leaderboard.md summarize every published mo
 See docs/results-format.md for the full schema."""
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import re
@@ -23,11 +25,37 @@ from .scoring import score_answer
 
 SCHEMA_VERSION = 1
 MAX_OUTPUT_CHARS = 20000
+PREDICTIONS = "predictions.jsonl.gz"
+LEGACY_PREDICTIONS = "predictions.jsonl"  # read for older results; new results are always compressed
+# GitHub warns above 50 MB and refuses files above 100 MB; results must stay committable as they are.
+MAX_FILE_BYTES = 50 * 1000 * 1000
 HTTP_CODE = re.compile(r"\bHTTP\s+([1-5][0-9]{2})\b", re.IGNORECASE)
 
 
 def results_dir():
     return corpus.ROOT / "results"
+
+
+def prediction_files(model_dir):
+    """Predictions files present in a published model folder (compressed or legacy)."""
+    return [model_dir / n for n in (PREDICTIONS, LEGACY_PREDICTIONS) if (model_dir / n).exists()]
+
+
+def write_predictions(path, predictions):
+    data = "".join(json.dumps(p, ensure_ascii=False, sort_keys=True) + "\n" for p in predictions).encode()
+    # mtime=0 and no file name in the header: the same predictions always give the same bytes.
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as f:
+        f.write(data)
+
+
+def read_predictions(model_dir):
+    files = prediction_files(model_dir)
+    if not files:
+        return []
+    if files[0].name == PREDICTIONS:
+        with gzip.open(files[0], "rt", encoding="utf-8") as f:
+            return [json.loads(line) for line in f if line.strip()]
+    return read_jsonl(files[0])
 
 
 def utc():
@@ -283,8 +311,7 @@ def publish(run_id, force=False):
     write_json(staging / "metadata.json", metadata)
     write_json(staging / "scores.json", scores)
     if not aggregate_only:
-        (staging / "predictions.jsonl").write_text("".join(json.dumps(p, ensure_ascii=False, sort_keys=True) + "\n"
-                                                           for p in predictions))
+        write_predictions(staging / PREDICTIONS, predictions)
     (staging / "README.md").write_text(model_readme(metadata, scores))
     shutil.rmtree(target, ignore_errors=True)
     staging.replace(target)
@@ -305,8 +332,7 @@ def load_published(suite):
         if not meta_path.exists():
             continue
         metadata = json.loads(meta_path.read_text())
-        predictions = (read_jsonl(model_dir / "predictions.jsonl")
-                       if (model_dir / "predictions.jsonl").exists() or not metadata.get("aggregate_only") else [])
+        predictions = read_predictions(model_dir)
         scores_path = model_dir / "scores.json"
         scores = json.loads(scores_path.read_text()) if scores_path.exists() else None
         out.append((metadata, predictions, scores))
@@ -382,8 +408,13 @@ def check_published(cases, manifest):
             problems.append(f"{where}: published on corpus {metadata.get('corpus', {}).get('sha256', '')[:12]}, "
                             "not the current one")
             continue
+        model_dir = results_dir() / suite / str(metadata.get("model", {}).get("id"))
+        for f in sorted(model_dir.iterdir()) if model_dir.is_dir() else []:
+            if f.is_file() and f.stat().st_size > MAX_FILE_BYTES:
+                problems.append(f"{where}: {f.name} is {f.stat().st_size / 1e6:.0f} MB; GitHub refuses large files, "
+                                f"so every published file must stay under {MAX_FILE_BYTES // 10**6} MB")
         if metadata.get("aggregate_only"):
-            if (results_dir() / suite / metadata["model"]["id"] / "predictions.jsonl").exists():
+            if prediction_files(results_dir() / suite / metadata["model"]["id"]):
                 problems.append(f"{where}: an aggregate-only (private) result must not publish predictions")
             continue
         seen = set()
@@ -409,5 +440,5 @@ def check_published(cases, manifest):
         expected = scores_summary(summarize(records, case_map, events), manifest)
         if (not _same_scores(expected["overall"], scores.get("overall"))
                 or not _same_scores(expected["by_task"], scores.get("by_task"))):
-            problems.append(f"{where}: scores.json does not match predictions.jsonl")
+            problems.append(f"{where}: scores.json does not match the published predictions")
     return problems
