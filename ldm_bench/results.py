@@ -195,9 +195,12 @@ def scores_summary(metrics, manifest):
 def coverage(meta, records, corpus_rows):
     selected = meta["config"]["selected_case_ids"]
     errors = sum(r["status"] != "ok" for r in records)
-    return {"rows_in_corpus": corpus_rows, "rows_selected": len(selected), "rows_completed": len(records),
-            "rows_ok": len(records) - errors, "rows_error": errors,
-            "full": len(selected) == corpus_rows and len(records) == corpus_rows}
+    out = {"rows_in_corpus": corpus_rows, "rows_selected": len(selected), "rows_completed": len(records),
+           "rows_ok": len(records) - errors, "rows_error": errors,
+           "full": len(selected) == corpus_rows and len(records) == corpus_rows}
+    if meta.get("selection"):
+        out.update(sample=meta["selection"]["sample"], seed=meta["selection"]["seed"])
+    return out
 
 
 def metadata_for(meta, records, cases, manifest, metrics, published_at=None):
