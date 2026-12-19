@@ -22,7 +22,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Unit tests (the harness has no third-party dependencies)
         run: python3 -m unittest discover -s tests -v
-      - name: The command-line entry point installs and runs
+      - name: The documented install (pip install -e .) gives a working ldm-bench command
         run: |
-          python3 -m pip install .
+          python3 -m pip install -e .
+          cd "$RUNNER_TEMP"
           ldm-bench --help
+          ldm-bench models > /dev/null
