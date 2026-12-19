@@ -254,6 +254,9 @@ def _run(args, model, cases, cfg, run_id, folder):
                 "platform": {"os": platform.system(), "python": platform.python_version()},
                 "measurement": "Wall clock per row includes retries and client overhead (HTTP round trip or a "
                                "fresh CLI process); it is not pure inference latency."}
+    if getattr(args, "sample", None) and "selection" not in meta:
+        # Recorded so a published sample can be labelled as one (the frozen config holds only the chosen ids).
+        meta["selection"] = {"sample": args.sample, "seed": getattr(args, "seed", 0)}
     # Presentation fields and prices may change between executions without changing the measurement.
     meta["model"] = config.display(model)
     meta["pricing"] = model.get("pricing")
