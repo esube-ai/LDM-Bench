@@ -10,7 +10,7 @@
   Public Domain Declaration. The e-prints themselves (under their own licences) are not used.
 - Attribution: "Metadata from arXiv.org (CC0 1.0)."
 - Removal route: arXiv metadata corrections go through arXiv (https://info.arxiv.org/help/contact.html); a row is
-  removed from LDM-Bench by a new corpus version.
+  removed from LDM Decision Bench by a new corpus version.
 - XL processing: only the title and abstract are shown (authors, comments, journal references and DOIs are not);
   mis-decoded characters are repaired; abstracts shorter than 300 characters or matching the PII patterns of gate
   G10 are dropped.

@@ -7,6 +7,6 @@
   "The AMI corpus and its annotations are released under the Creative Commons Attribution 4.0 license agreement".
 - Attribution: "AMI Meeting Corpus (AMI Consortium), licensed under CC BY 4.0." Changes: transcript windows are
   assembled from the word and dialogue-act annotations; labels are derived by code from the summary links.
-- Removal route: contact amicorpus@amiproject.org (address in the release README); a row is removed from LDM-Bench by a new corpus version.
+- Removal route: contact amicorpus@amiproject.org (address in the release README); a row is removed from LDM Decision Bench by a new corpus version.
 - XL processing: speakers are shown by channel letter only; acts shorter than four words are not highlighted; rows
   matching the PII patterns of gate G10 are dropped.

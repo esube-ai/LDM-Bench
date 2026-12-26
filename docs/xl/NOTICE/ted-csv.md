@@ -12,7 +12,7 @@
 - Attribution: "Source: TED - Tenders Electronic Daily, (c) European Union, https://ted.europa.eu ; csv subset via
   data.europa.eu. Changes were made (selection and truncation)."
 - Removal route: Publications Office of the EU (op-copyright@publications.europa.eu); a row is removed from
-  LDM-Bench by a new corpus version.
+  LDM Decision Bench by a new corpus version.
 - XL processing: only the contract title, the type of contract, the buyer's main activity and country are shown;
   buyer and winner names, addresses and identifiers are dropped; titles containing a CPV code or matching gate G10's
   PII patterns are dropped.

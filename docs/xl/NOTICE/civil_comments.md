@@ -7,7 +7,7 @@
 - Licence id in rows: `CC0-1.0` for the dataset and the comment text (dataset card: CC0, comments released into the
   public domain by the Civil Comments platform).
 - Attribution (courtesy, not required by CC0): "Civil Comments dataset, Jigsaw / Conversation AI, CC0."
-- Removal route: contact the dataset maintainers via the Hugging Face page; a row is removed from LDM-Bench by
+- Removal route: contact the dataset maintainers via the Hugging Face page; a row is removed from LDM Decision Bench by
   a new corpus version.
 - XL processing (SAF-2, SAF-7): comment text is shown as is; rater fractions are hidden and used only for gold.
   Comments shorter than 20 or longer than 4,000 characters, or matching gate G10's PII patterns, are dropped. From the

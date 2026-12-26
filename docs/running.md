@@ -1,4 +1,4 @@
-# Running LDM-Bench
+# Running LDM Decision Bench
 
 ## Install
 

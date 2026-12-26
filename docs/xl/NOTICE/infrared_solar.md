@@ -12,7 +12,7 @@
 - MIT notice: "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
   associated documentation files ... The above copyright notice and this permission notice shall be included in all
   copies or substantial portions of the Software." (full text in the upstream LICENSE file).
-- Removal route: Raptor Maps via the upstream repository; a row is removed from LDM-Bench by a new corpus
+- Removal route: Raptor Maps via the upstream repository; a row is removed from LDM Decision Bench by a new corpus
   version.
 - XL processing: byte-identical images kept once; classes capped at 700 candidates each in the pool; images
   enlarged 8x without interpolation; no class names in text or alt text.

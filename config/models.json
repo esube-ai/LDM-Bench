@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "about": "Models LDM-Bench can evaluate. `id` is our stable slug (used in run ids and results/ paths); `model` is the name sent to the provider. Endpoints and keys come from environment variables, never from this file. See docs/running.md.",
+  "about": "Models LDM Decision Bench can evaluate. `id` is our stable slug (used in run ids and results/ paths); `model` is the name sent to the provider. Endpoints and keys come from environment variables, never from this file. See docs/running.md.",
   "models": [
     {
       "id": "gemini-3.5-flash",

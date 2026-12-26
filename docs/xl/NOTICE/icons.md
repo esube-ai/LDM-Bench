@@ -23,4 +23,4 @@ field names the licence of the library its icons come from. The LICENSE file in 
   `xl/sources/_a8_svg.py`; DSN-1 images add a letter label and a frame. No other change.
 - Brand and logo icons are excluded (trademarks are not licensed by these libraries).
 - Removal route: open an issue on the library's repository (google/material-design-icons, tabler/tabler-icons,
-  lucide-icons/lucide, twbs/icons, phosphor-icons/core, tailwindlabs/heroicons); a row is removed from LDM-Bench by a new corpus version.
+  lucide-icons/lucide, twbs/icons, phosphor-icons/core, tailwindlabs/heroicons); a row is removed from LDM Decision Bench by a new corpus version.

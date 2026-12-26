@@ -7,7 +7,7 @@
 - Attribution: "HelpSteer3, NVIDIA, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Prompts from
   WildChat-1M (Allen Institute for AI), ODC-BY 1.0 (https://opendatacommons.org/licenses/by/1-0/)." Changes: filtered,
   response 1 shown as A and response 2 as B.
-- Removal route: open a discussion on the Hugging Face dataset page; a row is removed from LDM-Bench by a new
+- Removal route: open a discussion on the Hugging Face dataset page; a row is removed from LDM Decision Bench by a new
   corpus version.
 - XL processing (AGT-5, decision D9): General and STEM domains only (Code and Multilingual use ShareGPT prompts,
   licence unclear); single-turn contexts only (multi-turn contexts contain model-written assistant turns); |overall
