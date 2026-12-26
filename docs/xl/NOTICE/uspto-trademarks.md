@@ -11,7 +11,7 @@
   none are used).
 - Attribution: "Trademark data from the United States Patent and Trademark Office."
 - Removal route: corrections to a trademark record go to USPTO (https://www.uspto.gov/trademarks); a row is removed
-  from LDM-Bench by a new corpus version.
+  from LDM Decision Bench by a new corpus version.
 - XL processing: only the goods-and-services identification is shown; owner, attorney, correspondent, examiner and
   mark fields are never used. USPTO amendment markers are removed (deleted [..] text dropped, asterisks dropped).
   Identifications that name a class or match gate G10's PII patterns are dropped.

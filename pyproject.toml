@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ldm-bench"
-version = "2.2.1"
-description = "LDM-Bench: a benchmark for Large Decision Models"
+version = "2.3.0"
+description = "LDM Decision Bench: a benchmark for Large Decision Models"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = []

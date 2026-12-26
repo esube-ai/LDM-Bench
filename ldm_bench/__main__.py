@@ -93,7 +93,7 @@ def add_corpus_flags(p):
 
 
 def parser():
-    p = argparse.ArgumentParser(prog="ldm_bench", description="LDM-Bench: run models, score and publish results.")
+    p = argparse.ArgumentParser(prog="ldm_bench", description="LDM Decision Bench: run models, score and publish results.")
     sub = p.add_subparsers(dest="command", required=True)
     v = sub.add_parser("validate", help="Check the corpus, config/models.json and results/")
     add_corpus_flags(v)

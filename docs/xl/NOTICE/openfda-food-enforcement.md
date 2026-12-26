@@ -8,7 +8,7 @@
   openFDA are public domain under a CC0 1.0 Universal dedication unless otherwise noted. No GMDN content (device
   nomenclature, the only marked exception) is used.
 - Attribution: "Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)."
-- Removal route: FDA corrects enforcement records at source; a row is removed from LDM-Bench by a new
+- Removal route: FDA corrects enforcement records at source; a row is removed from LDM Decision Bench by a new
   corpus version (open an issue in this repository).
 - XL processing: food recalls only (drug and device records feed other tasks). Recalling firm name and address,
   recall number, status and classification fields are dropped; code info truncated to 400 characters; records

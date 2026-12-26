@@ -96,7 +96,7 @@ logs/
 *.rar
 *.7z
 
-# LDM-Bench paths and exceptions
+# LDM Decision Bench paths and exceptions
 # Local secrets and settings
 .env
 .env.*
@@ -136,6 +136,6 @@ paper/v2/latex/*.bbl
 paper/v2/latex/*.pdf
 !paper/v2/latex/figures/*.pdf
 
-# LDM-Bench: the downloaded dataset and local runs
+# LDM Decision Bench: the downloaded dataset and local runs
 data/ldm/
 runs/

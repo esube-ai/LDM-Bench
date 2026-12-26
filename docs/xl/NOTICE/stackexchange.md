@@ -14,7 +14,7 @@
   (https://serverfault.com/q/<id> or https://ja.stackoverflow.com/q/<id>), and for the question and every answer the
   author's display name and profile URL (https://<site>/users/<id>). Any display of a row must show "Content from
   Server Fault / Stack Overflow (Stack Exchange Network)", link the question, and name and link the authors.
-- Removal route: Stack Exchange (https://stackexchange.com/legal) or the post's author; a row is removed from LDM-Bench by a new corpus version.
+- Removal route: Stack Exchange (https://stackexchange.com/legal) or the post's author; a row is removed from LDM Decision Bench by a new corpus version.
 - XL processing: post HTML converted to plain text (code kept, images replaced by [image]); vote counts, the
   accepted-answer mark, dates and user names are never shown in the evidence or options; rows whose text matches the
   PII or credential patterns of gate G10 are dropped.
