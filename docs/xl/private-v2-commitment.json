@@ -1,0 +1,9 @@
+{
+ "rows": 99087,
+ "merkle_root": "1288a02d05940d3bc912612572a08c0f2eb726a79decc19dc1913446f81e4626",
+ "manifest_sha256": "133f8bd1936ccde3dd0d2e22771a16378aaa621ba12bcdfcc0f060ae4f529755",
+ "leaf_rule": "sha256(salt_bytes || utf8(canonical(row))), salt = HMAC-SHA256(key, utf8(row id))",
+ "node_rule": "sha256(left || right) over leaves sorted by hex; an odd node is carried up unchanged",
+ "canonical": "xl.freeze.canonical (sorted keys, no spaces, UTF-8)",
+ "policy": "docs/xl/PRIVATE_POLICY.md"
+}
