@@ -86,9 +86,9 @@ def sheets(path, keep):
 
 def at_most_4(P):
     """More than 4 pictures (document pages, labelled icons) are joined side by side, in order, into at most 4, because some hosts take no more. Nothing is scaled."""
-    from PIL import Image
     pics = [x for x in P if x["type"] == "image_url"]
     if len(pics) <= 4: return P
+    from PIL import Image      # the images extra; only rows with more than 4 pictures need it
     k = math.ceil(len(pics) / 4); out = []
     for i in range(0, len(pics), k):
         G = [Image.open(io.BytesIO(base64.b64decode(x["image_url"]["url"].split(",", 1)[1]))).convert("RGB") for x in pics[i:i + k]]; png = "image/png" in pics[i]["image_url"]["url"][:40]
@@ -100,8 +100,8 @@ def at_most_4(P):
 
 def in_bounds(x, low, high):
     """Some hosts refuse small or large pictures (`picture_sides` in models.json). Only such a picture is scaled, evenly; a very long one also gets a white margin."""
-    from PIL import Image
     if x["type"] != "image_url": return x
+    from PIL import Image
     g = Image.open(io.BytesIO(base64.b64decode(x["image_url"]["url"].split(",", 1)[1]))); w, h = g.size
     if low <= min(w, h) and max(w, h) <= high: return x
     z = min(high / max(w, h), max(1, low / min(w, h))); g = g.convert("RGBA").resize((max(1, round(w * z)), max(1, round(h * z))), Image.LANCZOS); f = Image.new("RGB", (max(low, g.width), max(low, g.height)), "white"); f.paste(g, ((f.width - g.width) // 2, (f.height - g.height) // 2), g)
